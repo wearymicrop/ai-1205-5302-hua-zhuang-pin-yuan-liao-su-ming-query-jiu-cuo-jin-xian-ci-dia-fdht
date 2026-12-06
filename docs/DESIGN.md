@@ -34,6 +34,9 @@
 | 极端得分数值溢出稳定性 | 改写路径出现极端对数分值 `±500`；直觉处理易导致：直接计算 `exp(x)` 产生 `inf`/`nan` | 最大值平移 `LogSumExp` 与稳定 `Softmax`，与高精度 `Decimal` 误差 `<1e-6` | `src/cosmetic_inci_query/formula_query_ranker/beam_rewriter.py:25` | `tests/test_formula_query_ranker.py::TestFormulaQueryRanker::test_extreme_logits_logsumexp_and_decimal_parity` |
 | 空集与零正样本安全评测 | 评测样本出现无相关标准原料的空正例查询；直觉处理易导致：计算 `Recall`/`MRR`/`F1` 时触发 `0/0` 崩溃 | 空正例查询显式标记 `EMPTY_POSITIVES` 并仅对非空查询聚合宏观指标 | `src/cosmetic_inci_query/formula_query_ranker/beam_rewriter.py:198` | `tests/test_formula_query_ranker.py::TestFormulaQueryRanker::test_empty_positive_queries_avoid_zero_division` |
 | 多字节混排与偏移映射保真 | 含全角字母、连字、组合音调符与 Emoji 混排检索词；直觉处理易导致：`NFKC` 归一后直接切片造成原文字符偏移错位 | 构建逐字符原串 `[start, end)` 映射表，连字与组合符精确绑定原字符区间 | `src/cosmetic_inci_query/inci_span_parser/offset_lexer.py:42` | `tests/test_inci_span_parser.py::TestInciSpanParser::test_nfkc_emoji_combining_offset_alignment` |
+| 禁用被剂型限用压低（无豁免） | 同原料兼有全局禁用与剂型限用条款，剂型条款因专属度更高而胜出，把禁用词排入改写候选池；直觉处理易导致：合法安全红线被局部条款放行 | 优先级键以「适用豁免→严重度→剂型专属度」排序，无适用豁免时 `PROHIBITED` 在任意剂型都不被降权；豁免须经显式 `exemption_scope` 且仅在覆盖剂型生效 | `src/cosmetic_inci_query/restricted_dose_guard/priority_resolver.py:48` | `tests/test_prohibition_exemption.py::TestProhibitionExemptionPrecedence::test_dosage_form_restriction_cannot_lower_global_prohibition` |
+| 规则库矛盾条款的全量切换风险 | 规则库含互相矛盾的禁用与放行条款；直觉处理易导致：按版本整体切换后静默放行禁用原料 | 激活/晋升前用与守卫相同的检测器分级（BLOCKER/MAJOR/MINOR），存在阻断级冲突即抛 `ReleaseGateError` 且无部分状态变更；审查、排序、回执共用同一冲突明细 | `src/cosmetic_inci_query/canary_lexicon_ctrl/service.py:70` | `tests/test_release_gate.py::TestReleaseGate::test_activate_canary_blocked_without_state_mutation` |
+| 原料等级与剂型限额混淆 | 版本对比按 INCI 名去重，忽略一原料多剂型规则；直觉处理易导致：把剂型限额变动误判为原料等级升降 | 按稳定 `rule_id` 匹配，分别产出 `TierGradeChange`（原料维度）与 `ScopeLimitChange`（剂型维度） | `src/cosmetic_inci_query/banlist_vocab_store/vocab_snapshot.py:104` | `tests/test_conflict_reconciliation.py::TestEditionDiffSeparatesGradeAndScope::test_diff_reports_tier_grade_and_scope_limit_separately` |
 | 束搜索预算与合法序列约束 | 束搜索输出空改写、重复词循环或把禁用成分纳入合法路径；直觉处理易导致：无转移掩码时输出非法路径或无限重复同一成分 | 长度归一化得分 + 2-gram 重复阻断 + `LEGAL_TRANSITIONS` 屏蔽 `PROHIBITED_INCI` | `src/cosmetic_inci_query/formula_query_ranker/beam_rewriter.py:71` | `tests/test_formula_query_ranker.py::TestFormulaQueryRanker::test_beam_search_masks_prohibited_nodes_and_avoids_empty_or_repeats` |
 | 版本与参数变更缓存自动失效 | 灰度词典切流或束搜索参数调整后仍命中旧改写缓存；直觉处理易导致：静默复用旧版本改写路径导致合规拦截失效 | 缓存键绑定 `(edition_digest, policy_hash, algo_version)` 并校验阶段 DAG 无环 | `src/cosmetic_inci_query/formula_query_ranker/service.py:75` | `tests/test_formula_query_ranker.py::TestFormulaQueryRanker::test_cache_invalidates_when_edition_digest_or_policy_changes` |
 
@@ -41,6 +44,8 @@
 
 - 版本传播不变量：从 `canary_lexicon_ctrl` 路由选版到 `banlist_vocab_store` 加载快照、`restricted_dose_guard` 阻断裁决、`formula_query_ranker` 改写排序及 `inci_audit_vault` 审计单落盘，全程保持 `edition_id` 与 `edition_digest` 逐字一致。
 - 数值与顺序不变量：`LogSumExp` 相对高精度参考误差 `< 1e-6`；打乱别名边与规则表顺序后，等价类代表元与阻断裁决保持完全一致。
+- 禁用红线不变量：无适用豁免时，`PROHIBITED` 规则的裁决在任意剂型下恒为 `BLOCKED`，且对应原料在改写候选池中恒被掩码（`PROHIBITED_INCI`），审计回执 `blocked_ingredients` 与排序路径不含该原料。
+- 冲突对账不变量：`BanlistSnapshot.conflicts`、`BlockTicket.rule_conflicts`、排序掩码集合与审计回执 `rule_conflicts` 由同一 `detect_rule_conflicts` 输出生成，`conflict_level` 与 `release_blocked` 在三层完全一致；含 `BLOCKER`/`MAJOR` 的版本无法进入 `CANARY`/`ACTIVE`。
 
 ## 5. 运行边界与非目标范围
 

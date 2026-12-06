@@ -3,6 +3,7 @@
 from cosmetic_inci_query.canary_lexicon_ctrl.contracts import (
     CanarySplitPolicy,
     LexiconEdition,
+    ReleaseGateError,
     StaleEditionError,
     SwitchDecision,
 )
@@ -12,6 +13,7 @@ __all__ = [
     "CanaryLexiconCtrlService",
     "CanarySplitPolicy",
     "LexiconEdition",
+    "ReleaseGateError",
     "StaleEditionError",
     "SwitchDecision",
 ]

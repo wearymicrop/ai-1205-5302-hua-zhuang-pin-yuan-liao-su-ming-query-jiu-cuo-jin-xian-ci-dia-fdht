@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from cosmetic_inci_query.core.rule_conflict_contract import RuleConflict
+
 
 @dataclass(frozen=True)
 class PropagationTrace:
@@ -36,6 +38,9 @@ class AuditReceipt:
     propagation: PropagationTrace
     payload_sha256: str
     diagnostics: tuple[str, ...] = field(default_factory=tuple)
+    conflict_level: str = ""
+    release_blocked: bool = False
+    rule_conflicts: tuple[RuleConflict, ...] = field(default_factory=tuple)
 
 
 @dataclass(frozen=True)

@@ -14,7 +14,7 @@ from typing import Any, Callable
 from urllib.parse import parse_qs, urlparse
 
 from cosmetic_inci_query.cli import CosmeticPipelineContext
-from cosmetic_inci_query.canary_lexicon_ctrl import StaleEditionError
+from cosmetic_inci_query.canary_lexicon_ctrl import ReleaseGateError, StaleEditionError
 from cosmetic_inci_query.core import CosmeticDomainError
 from cosmetic_inci_query.inci_span_parser import SpanParseError
 from cosmetic_inci_query.restricted_dose_guard import DoseCheckItem
@@ -95,6 +95,21 @@ def _handle_banlist_snapshot(
         "version": snap.version,
         "status": snap.status,
         "snapshot_digest": snap.snapshot_digest,
+        "has_blocking_conflict": snap.has_blocking_conflict,
+        "conflicts": [
+            {
+                "conflict_id": c.conflict_id,
+                "conflict_level": c.conflict_level,
+                "reason_code": c.reason_code,
+                "inci_name": c.inci_name,
+                "cas": c.cas,
+                "product_scope": c.product_scope,
+                "rule_ids": list(c.rule_ids),
+                "detail": c.detail,
+                "blocks_release": c.blocks_release,
+            }
+            for c in snap.conflicts
+        ],
         "rules": [
             {
                 "rule_id": r.rule_id,
@@ -103,6 +118,7 @@ def _handle_banlist_snapshot(
                 "tier": r.tier.value,
                 "product_scope": r.product_scope,
                 "max_percent": r.max_percent,
+                "exemption_scope": r.exemption_scope,
             }
             for r in snap.rules
         ],
@@ -189,7 +205,7 @@ def dispatch_prefix_route(
 
     try:
         return handler(ctx, body, query)
-    except StaleEditionError as exc:
+    except (StaleEditionError, ReleaseGateError) as exc:
         return HTTPStatus.CONFLICT, {"code": exc.code, "error": str(exc)}
     except (CosmeticDomainError, SpanParseError) as exc:
         return HTTPStatus.BAD_REQUEST, {"code": exc.code, "error": str(exc)}

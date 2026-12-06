@@ -125,10 +125,18 @@ class FormulaQueryRankerService:
                 )
 
         verdict_by_span = {v.span_id: v for v in ticket.item_verdicts}
+        # Hard block set derived from the guard's own blocked ingredients so a
+        # prohibited rewrite can never enter the candidate pool even if a dosage
+        # form rule tried to lower the ban's weight. This is the ranker-side
+        # enforcement of the same invariant applied in the dose guard.
+        blocked_labels = set(ticket.blocked_ingredients)
         nodes: list[RewriteNode] = []
         for idx, m in enumerate(mappings):
             gv = verdict_by_span.get(m.span_id)
-            if gv is not None and gv.verdict in {"BLOCKED", "DOSAGE_EXCEEDED"}:
+            hard_blocked = m.canonical_inci in blocked_labels or (
+                gv is not None and gv.verdict == "BLOCKED"
+            )
+            if hard_blocked or (gv is not None and gv.verdict == "DOSAGE_EXCEEDED"):
                 state = "PROHIBITED_INCI"
                 base_logit = -self.logit_clamp
             elif gv is not None and gv.verdict == "WARN_NEAR_LIMIT":
@@ -156,6 +164,10 @@ class FormulaQueryRankerService:
             repeat_ngram_size=self.repeat_ngram_size,
             repeat_penalty=self.repeat_penalty,
         )
+        # Defense in depth: never emit a path that releases a blocked ingredient.
+        leaked = sorted({tok for path in paths for tok in path.tokens if tok in blocked_labels})
+        if leaked:
+            raise RuntimeError(f"Prohibited ingredient leaked into rewrite paths: {leaked}")
         if use_cache and self.db is not None:
             self.db.put_cached_rewrite(
                 cache_key=c_key,

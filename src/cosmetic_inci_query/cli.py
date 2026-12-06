@@ -12,7 +12,7 @@ from typing import Any
 
 from cosmetic_inci_query.alias_equiv_solver import AliasEdge, AliasEquivSolverService
 from cosmetic_inci_query.banlist_vocab_store import BanlistVocabStoreService
-from cosmetic_inci_query.canary_lexicon_ctrl import CanaryLexiconCtrlService, StaleEditionError
+from cosmetic_inci_query.canary_lexicon_ctrl import CanaryLexiconCtrlService, ReleaseGateError, StaleEditionError
 from cosmetic_inci_query.core import CosmeticDomainError, LexiconWALDatabase, load_policy_config
 from cosmetic_inci_query.formula_query_ranker import FormulaQueryRankerService, QueryEvalCase
 from cosmetic_inci_query.inci_audit_vault import InciAuditVaultService
@@ -227,7 +227,11 @@ def build_parser() -> argparse.ArgumentParser:
     rw.add_argument("--edition", default=None, help="Optional forced lexicon edition_id")
 
     cn = sub.add_parser("canary", help="Manage canary lexicon editions")
-    cn.add_argument("--action", choices=["status", "activate", "promote", "rollback"], default="status")
+    cn.add_argument(
+        "--action",
+        choices=["status", "inspect", "activate", "promote", "rollback"],
+        default="status",
+    )
     cn.add_argument("--edition-id", default="lex-2026.12-canary")
     cn.add_argument("--expected-version", type=int, default=1)
     cn.add_argument("--bps", type=int, default=3000)
@@ -261,6 +265,13 @@ def main(argv: list[str] | None = None) -> int:
             ctx = CosmeticPipelineContext(db_path=db_path, policy_path=policy_path)
             if args.action == "status":
                 payload = {"editions": [asdict(e) for e in ctx.canary_ctrl.list_editions()]}
+            elif args.action == "inspect":
+                conflicts = ctx.canary_ctrl.inspect_rule_conflicts(args.edition_id)
+                payload = {
+                    "edition_id": args.edition_id,
+                    "release_blocked": any(c.blocks_release for c in conflicts),
+                    "conflicts": [asdict(c) for c in conflicts],
+                }
             elif args.action == "activate":
                 ed = ctx.canary_ctrl.activate_canary(args.edition_id, args.expected_version, args.bps)
                 payload = {"activated": asdict(ed)}
@@ -277,7 +288,7 @@ def main(argv: list[str] | None = None) -> int:
             payload = {"error": "UNKNOWN_COMMAND"}
         print(json.dumps(payload, ensure_ascii=False, indent=2))
         return 0
-    except (CosmeticDomainError, StaleEditionError, ValueError, KeyError) as exc:
+    except (CosmeticDomainError, StaleEditionError, ReleaseGateError, ValueError, KeyError) as exc:
         print(json.dumps({"error": str(exc), "code": getattr(exc, "code", "DOMAIN_ERROR")}, ensure_ascii=False))
         return 1
 

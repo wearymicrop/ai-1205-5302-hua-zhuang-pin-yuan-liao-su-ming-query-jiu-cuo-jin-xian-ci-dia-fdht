@@ -111,6 +111,7 @@ class LexiconWALDatabase:
                     synergy_group TEXT NOT NULL DEFAULT '',
                     regulatory_priority INTEGER NOT NULL,
                     reason TEXT NOT NULL,
+                    exemption_scope TEXT NOT NULL DEFAULT '',
                     PRIMARY KEY (edition_id, rule_id),
                     FOREIGN KEY (edition_id) REFERENCES lexicon_editions(edition_id) ON DELETE CASCADE
                 );
@@ -149,6 +150,12 @@ class LexiconWALDatabase:
                 );
                 """
             )
+            # Idempotent migration for databases created before exemption support.
+            existing_cols = {row[1] for row in conn.execute("PRAGMA table_info(banlist_rules);").fetchall()}
+            if "exemption_scope" not in existing_cols:
+                conn.execute(
+                    "ALTER TABLE banlist_rules ADD COLUMN exemption_scope TEXT NOT NULL DEFAULT '';"
+                )
 
     def journal_mode(self) -> str:
         """Inspect active SQLite journal mode."""
@@ -178,6 +185,7 @@ class LexiconWALDatabase:
                 "synergy_group": str(r.get("synergy_group", "")).strip().upper(),
                 "regulatory_priority": int(r.get("regulatory_priority", 100)),
                 "reason": str(r.get("reason", "")),
+                "exemption_scope": str(r.get("exemption_scope", "")).strip(),
             }
             for r in sorted(rules, key=lambda item: str(item.get("rule_id", "")))
         ]
@@ -224,8 +232,8 @@ class LexiconWALDatabase:
                         """
                         INSERT INTO banlist_rules
                         (edition_id, rule_id, inci_name, cas, tier, product_scope,
-                         max_percent, synergy_group, regulatory_priority, reason)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                         max_percent, synergy_group, regulatory_priority, reason, exemption_scope)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
                         """,
                         (
                             edition_id,
@@ -238,6 +246,7 @@ class LexiconWALDatabase:
                             str(rule.get("synergy_group", "")),
                             int(rule.get("regulatory_priority", 100)),
                             str(rule.get("reason", "")),
+                            str(rule.get("exemption_scope", "")),
                         ),
                     )
                 conn.execute(

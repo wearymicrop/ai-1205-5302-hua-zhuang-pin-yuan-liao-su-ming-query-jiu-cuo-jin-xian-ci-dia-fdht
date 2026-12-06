@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
 
 from cosmetic_inci_query.alias_equiv_solver.contracts import CanonicalMapping
 from cosmetic_inci_query.canary_lexicon_ctrl.contracts import SwitchDecision
@@ -69,6 +68,9 @@ class InciAuditVaultService:
             propagation=propagation,
             payload_sha256=sha,
             diagnostics=tuple(payload["diagnostics"]),
+            conflict_level=ticket.conflict_level,
+            release_blocked=ticket.release_blocked,
+            rule_conflicts=ticket.rule_conflicts,
         )
 
     def reconcile_edition(self, edition_id: str | None = None) -> ReconcileSummary:

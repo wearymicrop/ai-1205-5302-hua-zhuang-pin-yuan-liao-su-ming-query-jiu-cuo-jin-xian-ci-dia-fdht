@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from cosmetic_inci_query.core.rule_conflict_contract import RuleConflict
+
 
 class StaleEditionError(Exception):
     """Raised when an optimistic version check fails during edition switch."""
@@ -16,6 +18,24 @@ class StaleEditionError(Exception):
         self.edition_id = edition_id
         self.expected_version = expected_version
         self.actual_version = actual_version
+
+
+class ReleaseGateError(Exception):
+    """Raised when an edition with release-blocking rule conflicts is cut over."""
+
+    def __init__(
+        self,
+        edition_id: str,
+        conflicts: tuple[RuleConflict, ...],
+        blocking_conflict_ids: list[str],
+    ) -> None:
+        super().__init__(
+            f"Edition '{edition_id}' blocked by contradictory rule clauses: {sorted(blocking_conflict_ids)}"
+        )
+        self.code = "RULE_CONFLICT_RELEASE_BLOCKED"
+        self.edition_id = edition_id
+        self.conflicts = conflicts
+        self.blocking_conflict_ids = tuple(sorted(blocking_conflict_ids))
 
 
 @dataclass(frozen=True)

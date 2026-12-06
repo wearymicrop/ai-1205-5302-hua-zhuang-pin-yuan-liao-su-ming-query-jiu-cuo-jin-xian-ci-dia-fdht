@@ -5,11 +5,13 @@ from __future__ import annotations
 from typing import Any
 
 from cosmetic_inci_query.alias_equiv_solver.contracts import CanonicalMapping
-from cosmetic_inci_query.banlist_vocab_store.contracts import BanlistSnapshot, IngredientRule
+from cosmetic_inci_query.banlist_vocab_store.contracts import BanlistSnapshot, IngredientRule, RuleConflict
 from cosmetic_inci_query.banlist_vocab_store.service import BanlistVocabStoreService
 from cosmetic_inci_query.restricted_dose_guard.contracts import BlockTicket, DoseCheckItem, GuardVerdict
 from cosmetic_inci_query.restricted_dose_guard.priority_resolver import (
     check_synergy_groups,
+    highest_conflict_level,
+    is_release_blocked,
     resolve_ingredient_rules,
     worst_verdict,
 )
@@ -39,6 +41,7 @@ class RestrictedDoseGuardService:
         ticket_id: str = "TKT-001",
     ) -> BlockTicket:
         """Evaluate candidate ingredients against snapshot rules with deterministic conflict ordering."""
+        snapshot_conflicts: tuple[RuleConflict, ...] = snapshot.conflicts
         verdicts: list[GuardVerdict] = []
         for item in items:
             if self.vocab_store is not None:
@@ -57,6 +60,7 @@ class RestrictedDoseGuardService:
                     candidate_rules=cand_rules,
                     product_type=product_type,
                     near_limit_ratio=self.near_limit_ratio,
+                    snapshot_conflicts=snapshot_conflicts,
                 )
             )
 
@@ -69,6 +73,15 @@ class RestrictedDoseGuardService:
         blocked = tuple(sorted({v.canonical_inci for v in verdicts if v.verdict == "BLOCKED"}))
         exceeded = tuple(sorted({v.canonical_inci for v in verdicts if v.verdict == "DOSAGE_EXCEEDED"}))
         reason_codes = tuple(sorted({v.reason_code for v in verdicts} | set(synergy_violations)))
+
+        # Carry the edition-wide graded conflicts so review, ranking and receipts
+        # reconcile against the exact same contradiction set and release decision.
+        ticket_conflicts: tuple[RuleConflict, ...] = tuple(
+            sorted(
+                {c.conflict_id: c for c in snapshot_conflicts}.values(),
+                key=lambda c: c.conflict_id,
+            )
+        )
         return BlockTicket(
             ticket_id=ticket_id,
             edition_id=snapshot.edition_id,
@@ -80,6 +93,9 @@ class RestrictedDoseGuardService:
             synergy_violations=tuple(synergy_violations),
             item_verdicts=tuple(verdicts),
             reason_codes=reason_codes,
+            rule_conflicts=ticket_conflicts,
+            conflict_level=highest_conflict_level(ticket_conflicts),
+            release_blocked=is_release_blocked(ticket_conflicts),
         )
 
     def evaluate_mappings(

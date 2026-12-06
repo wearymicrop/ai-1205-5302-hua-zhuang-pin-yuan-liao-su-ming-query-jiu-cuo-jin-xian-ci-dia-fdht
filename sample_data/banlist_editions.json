@@ -81,7 +81,32 @@
           "max_percent": 10.0,
           "synergy_group": "",
           "regulatory_priority": 80,
-          "reason": "烟酰胺常规配方允许浓度上限 10.0%"
+          "reason": "烟酰胺常规配方允许浓度上限 10.0%",
+          "exemption_scope": ""
+        },
+        {
+          "rule_id": "REG-PROH-KOJIC-ALL",
+          "inci_name": "KOJIC ACID",
+          "cas": "501-30-4",
+          "tier": "PROHIBITED",
+          "product_scope": "ALL",
+          "max_percent": 0.0,
+          "synergy_group": "",
+          "regulatory_priority": 10,
+          "reason": "曲酸驻留类禁用，淋洗类可限量使用（见显式豁免）",
+          "exemption_scope": ""
+        },
+        {
+          "rule_id": "REG-EXEMPT-KOJIC-RINSE",
+          "inci_name": "KOJIC ACID",
+          "cas": "501-30-4",
+          "tier": "RESTRICTED",
+          "product_scope": "rinse_off",
+          "max_percent": 1.0,
+          "synergy_group": "",
+          "regulatory_priority": 15,
+          "reason": "显式豁免：曲酸在淋洗类产品中限量 1.0%",
+          "exemption_scope": "rinse_off"
         }
       ]
     },
@@ -168,6 +193,63 @@
           "synergy_group": "",
           "regulatory_priority": 25,
           "reason": "灰度新规：驻留类烟酰胺限量 5.0%"
+        },
+        {
+          "rule_id": "REG-PROH-KOJIC-ALL",
+          "inci_name": "KOJIC ACID",
+          "cas": "501-30-4",
+          "tier": "PROHIBITED",
+          "product_scope": "ALL",
+          "max_percent": 0.0,
+          "synergy_group": "",
+          "regulatory_priority": 10,
+          "reason": "曲酸驻留类禁用，淋洗类可限量使用（见显式豁免）",
+          "exemption_scope": ""
+        },
+        {
+          "rule_id": "REG-EXEMPT-KOJIC-RINSE",
+          "inci_name": "KOJIC ACID",
+          "cas": "501-30-4",
+          "tier": "RESTRICTED",
+          "product_scope": "rinse_off",
+          "max_percent": 1.0,
+          "synergy_group": "",
+          "regulatory_priority": 15,
+          "reason": "显式豁免：曲酸在淋洗类产品中限量 1.0%",
+          "exemption_scope": "rinse_off"
+        }
+      ]
+    },
+    {
+      "edition_id": "lex-2027.01-conflicted",
+      "version": 1,
+      "status": "DRAFT",
+      "canary_bps": 0,
+      "description": "含矛盾条款的草稿：氢醌全局禁用却被无豁免的驻留限用条款压低，必须阻断发布",
+      "rules": [
+        {
+          "rule_id": "REG-PROH-HQ-ALL",
+          "inci_name": "HYDROQUINONE",
+          "cas": "123-31-9",
+          "tier": "PROHIBITED",
+          "product_scope": "ALL",
+          "max_percent": 0.0,
+          "synergy_group": "",
+          "regulatory_priority": 10,
+          "reason": "氢醌全局禁用",
+          "exemption_scope": ""
+        },
+        {
+          "rule_id": "REG-REST-HQ-LEAVE-NOEXEMPT",
+          "inci_name": "HYDROQUINONE",
+          "cas": "123-31-9",
+          "tier": "RESTRICTED",
+          "product_scope": "leave_on",
+          "max_percent": 2.0,
+          "synergy_group": "",
+          "regulatory_priority": 20,
+          "reason": "无豁免的剂型限用条款，不得压低全局禁用",
+          "exemption_scope": ""
         }
       ]
     }

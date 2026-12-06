@@ -14,7 +14,6 @@ from cosmetic_inci_query.canary_lexicon_ctrl.contracts import SwitchDecision
 from cosmetic_inci_query.core.lexicon_db import compute_payload_sha256
 from cosmetic_inci_query.formula_query_ranker.contracts import RankedRewriteGraph
 from cosmetic_inci_query.inci_audit_vault.contracts import (
-    AuditReceipt,
     PropagationTrace,
     ReconcileSummary,
 )
@@ -76,6 +75,22 @@ def assemble_receipt_dict(
         "cache_hit": rewrite_graph.cache_hit,
         "cache_key": rewrite_graph.cache_key,
         "policy_hash": rewrite_graph.policy_hash,
+        "conflict_level": ticket.conflict_level,
+        "release_blocked": ticket.release_blocked,
+        "rule_conflicts": [
+            {
+                "conflict_id": c.conflict_id,
+                "conflict_level": c.conflict_level,
+                "reason_code": c.reason_code,
+                "inci_name": c.inci_name,
+                "cas": c.cas,
+                "product_scope": c.product_scope,
+                "rule_ids": list(c.rule_ids),
+                "detail": c.detail,
+                "blocks_release": c.blocks_release,
+            }
+            for c in ticket.rule_conflicts
+        ],
         "propagation": {
             "routed_edition_id": propagation.routed_edition_id,
             "routed_digest": propagation.routed_digest,

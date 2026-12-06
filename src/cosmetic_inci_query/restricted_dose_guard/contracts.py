@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from cosmetic_inci_query.banlist_vocab_store.contracts import RuleConflict
+
 
 @dataclass(frozen=True)
 class DoseCheckItem:
@@ -24,10 +26,11 @@ class RuleDecision:
     product_scope: str
     max_percent: float
     regulatory_priority: int
-    priority_key: tuple[int, int, int, str]
+    priority_key: tuple[int, int, int, int, int, str]
     outcome: str  # "BLOCKED" | "DOSAGE_EXCEEDED" | "WARN_NEAR_LIMIT" | "PASS"
     reason_code: str
     detail: str
+    is_exemption: bool = False
 
 
 @dataclass(frozen=True)
@@ -44,6 +47,9 @@ class GuardVerdict:
     max_allowed_percent: float | None
     conflict_rules: tuple[RuleDecision, ...] = field(default_factory=tuple)
     has_rule_conflict: bool = False
+    conflict_level: str = ""  # "" | "BLOCKER" | "MAJOR" | "MINOR"
+    matched_conflicts: tuple[RuleConflict, ...] = field(default_factory=tuple)
+    exemption_applied: bool = False
 
 
 @dataclass(frozen=True)
@@ -60,3 +66,6 @@ class BlockTicket:
     synergy_violations: tuple[str, ...]
     item_verdicts: tuple[GuardVerdict, ...]
     reason_codes: tuple[str, ...]
+    rule_conflicts: tuple[RuleConflict, ...] = field(default_factory=tuple)
+    conflict_level: str = ""  # highest conflict level across the whole edition/ticket
+    release_blocked: bool = False

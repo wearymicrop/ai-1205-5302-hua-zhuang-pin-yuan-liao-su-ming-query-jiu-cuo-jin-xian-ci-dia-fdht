@@ -125,6 +125,22 @@ class TestEndToEndCosmeticInci(unittest.TestCase):
         self.assertEqual(code_c, 409)
         self.assertEqual(conflict["code"], "STALE_EDITION_CONFLICT")
 
+    def test_release_gate_blocks_contradictory_edition_over_http(self) -> None:
+        """An edition whose rules lower a prohibition without exemption is refused with 409."""
+        ctx = CosmeticPipelineContext(db_path=self.db_path)
+        # The seeded conflicted draft carries a BLOCKER (global ban vs non-exempt restriction).
+        code, body = dispatch_prefix_route(
+            ctx,
+            "POST",
+            "/api/canary/switch",
+            {"action": "activate", "edition_id": "lex-2027.01-conflicted", "expected_version": 1},
+        )
+        self.assertEqual(code, 409)
+        self.assertEqual(body["code"], "RULE_CONFLICT_RELEASE_BLOCKED")
+        # No partial cutover: the edition remains a DRAFT.
+        editions = {e.edition_id: e.status for e in ctx.canary_ctrl.list_editions()}
+        self.assertEqual(editions["lex-2027.01-conflicted"], "DRAFT")
+
     def test_live_threading_http_server_ephemeral_port(self) -> None:
         """Live ThreadingHTTPServer bound to ('127.0.0.1', 0) serves /healthz and /api/rank/rewrite."""
         srv = create_server(host="127.0.0.1", port=0, db_path=self.db_path)

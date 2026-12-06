@@ -123,11 +123,20 @@ class TestBanlistVocabStore(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "SNAPSHOT_DIGEST_MISMATCH")
 
     def test_compare_editions_detects_added_and_tightened_rules(self) -> None:
-        """Edition diff captures newly added rules and tightened concentration thresholds."""
+        """Edition diff captures newly added rules and per-dosage-form tightened thresholds."""
         diff = self.store.compare_editions("v1-stable", "v2-canary")
         self.assertEqual(diff.added_rules, ("R3",))
         self.assertEqual(diff.removed_rules, ())
-        self.assertIn("RETINOL:0.5->0.3", diff.tightened_limits)
+        # Legacy label now carries the dosage-form scope so ingredient and form stay distinct.
+        self.assertIn("RETINOL[leave_on]:0.5->0.3", diff.tightened_limits)
+        # Structured per-scope limit change keeps ingredient and dosage form separated.
+        retinol_change = next(c for c in diff.scope_limit_changes if c.rule_id == "R2")
+        self.assertEqual(retinol_change.inci_name, "RETINOL")
+        self.assertEqual(retinol_change.product_scope, "leave_on")
+        self.assertEqual((retinol_change.base_max_percent, retinol_change.target_max_percent), (0.5, 0.3))
+        self.assertEqual(retinol_change.direction, "TIGHTENED")
+        # Same rule_id with unchanged tier must not be reported as a grade change.
+        self.assertEqual(diff.tier_grade_changes, ())
 
     def test_missing_edition_raises_edition_not_found(self) -> None:
         """Loading a non-existent edition raises EDITION_NOT_FOUND."""
