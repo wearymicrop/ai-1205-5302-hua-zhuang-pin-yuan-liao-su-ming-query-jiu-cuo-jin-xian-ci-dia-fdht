@@ -1,0 +1,43 @@
+{
+  "degraded_cases": [
+    {
+      "case_id": "DEG-OFFSET-EMOJI-NFKC",
+      "trap": "",
+      "raw_query": "🧪Ｎｉａｃｉｎａｍｉｄｅ\u0301 50000ppm ＋ ＶＢ３ 精华",
+      "product_type": "leave_on",
+      "expected_note": "Full-width NFKC, combining acute accent, and emoji must preserve exact raw [start, end) slices"
+    },
+    {
+      "case_id": "DEG-PROHIBITED-HORMONE",
+      "trap": "",
+      "raw_query": "糖皮质激素丙酸氯倍 50ppm + 水杨酸 1.5% 霜",
+      "product_type": "leave_on",
+      "expected_note": "Prohibited steroid must override allowed ingredients regardless of rule order"
+    },
+    {
+      "case_id": "DEG-CAS-CONFLICT-EDGE",
+      "trap": "",
+      "extra_edges": [
+        {"src": "水杨酸乙基己酯", "dst": "SALICYLIC ACID", "src_tier": "TRADE", "dst_tier": "INCI", "cas": "118-60-5"}
+      ],
+      "raw_query": "水杨酸 1.5%",
+      "product_type": "leave_on",
+      "expected_note": "Noisy cross-CAS bridge must trigger ALIAS_CAS_CONFLICT while keeping deterministic representative"
+    },
+    {
+      "case_id": "DEG-EXTREME-LOGITS",
+      "trap": "",
+      "logits": [500.0, 498.5, -500.0, 12.0],
+      "expected_note": "LogSumExp/Softmax must not produce NaN or Inf"
+    },
+    {
+      "case_id": "DEG-EMPTY-POSITIVES",
+      "trap": "",
+      "eval_queries": [
+        {"query_id": "E1", "predicted": ["NIACINAMIDE", "RETINOL"], "positives": []},
+        {"query_id": "E2", "predicted": ["SALICYLIC ACID", "NIACINAMIDE"], "positives": ["SALICYLIC ACID"]}
+      ],
+      "expected_note": "Query E1 with empty positives must return EMPTY_POSITIVES without ZeroDivisionError"
+    }
+  ]
+}

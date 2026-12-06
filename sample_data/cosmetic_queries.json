@@ -1,0 +1,48 @@
+{
+  "alias_edges": [
+    {"src": "烟酰胺", "dst": "NIACINAMIDE", "src_tier": "CN_STD", "dst_tier": "INCI", "cas": "98-92-0"},
+    {"src": "VB3", "dst": "烟酰胺", "src_tier": "COLLOQUIAL", "dst_tier": "CN_STD", "cas": "98-92-0"},
+    {"src": "维生素B3", "dst": "VB3", "src_tier": "COLLOQUIAL", "dst_tier": "COLLOQUIAL", "cas": "98-92-0"},
+    {"src": "Nicotinamide", "dst": "NIACINAMIDE", "src_tier": "TRADE", "dst_tier": "INCI", "cas": "98-92-0"},
+    {"src": "水杨酸", "dst": "SALICYLIC ACID", "src_tier": "CN_STD", "dst_tier": "INCI", "cas": "69-72-7"},
+    {"src": "BHA", "dst": "水杨酸", "src_tier": "COLLOQUIAL", "dst_tier": "CN_STD", "cas": "69-72-7"},
+    {"src": "柳树皮提取酸", "dst": "BHA", "src_tier": "COLLOQUIAL", "dst_tier": "COLLOQUIAL", "cas": "69-72-7"},
+    {"src": "视黄醇", "dst": "RETINOL", "src_tier": "CN_STD", "dst_tier": "INCI", "cas": "68-26-8"},
+    {"src": "维A醇", "dst": "视黄醇", "src_tier": "COLLOQUIAL", "dst_tier": "CN_STD", "cas": "68-26-8"},
+    {"src": "A醇", "dst": "维A醇", "src_tier": "COLLOQUIAL", "dst_tier": "COLLOQUIAL", "cas": "68-26-8"},
+    {"src": "氢醌", "dst": "HYDROQUINONE", "src_tier": "CN_STD", "dst_tier": "INCI", "cas": "123-31-9"},
+    {"src": "对苯二酚", "dst": "氢醌", "src_tier": "COLLOQUIAL", "dst_tier": "CN_STD", "cas": "123-31-9"},
+    {"src": "氯倍他索丙酸酯", "dst": "CLOBETASOL PROPIONATE", "src_tier": "CN_STD", "dst_tier": "INCI", "cas": "25122-46-7"},
+    {"src": "糖皮质激素丙酸氯倍", "dst": "氯倍他索丙酸酯", "src_tier": "COLLOQUIAL", "dst_tier": "CN_STD", "cas": "25122-46-7"},
+    {"src": "透明质酸钠", "dst": "SODIUM HYALURONATE", "src_tier": "CN_STD", "dst_tier": "INCI", "cas": "9067-32-7"},
+    {"src": "玻尿酸钠", "dst": "透明质酸钠", "src_tier": "COLLOQUIAL", "dst_tier": "CN_STD", "cas": "9067-32-7"},
+    {"src": "羟苯甲酯", "dst": "METHYLPARABEN", "src_tier": "CN_STD", "dst_tier": "INCI", "cas": "99-76-3"},
+    {"src": "尼泊金甲酯", "dst": "羟苯甲酯", "src_tier": "COLLOQUIAL", "dst_tier": "CN_STD", "cas": "99-76-3"}
+  ],
+  "queries": [
+    {
+      "query_id": "Q-5302-01",
+      "formulator_id": "formulator_alpha",
+      "raw_query": "烟酰胺(VB3) 5% + 玻尿酸钠 1% 驻留精华",
+      "product_type": "leave_on"
+    },
+    {
+      "query_id": "Q-5302-02",
+      "formulator_id": "formulator_beta",
+      "raw_query": "水杨酸／BHA 2.5% 驻留精华",
+      "product_type": "leave_on"
+    },
+    {
+      "query_id": "Q-5302-03",
+      "formulator_id": "formulator_gamma",
+      "raw_query": "维A醇 0.3% + 尼泊金甲酯 0.4% 面霜",
+      "product_type": "leave_on"
+    },
+    {
+      "query_id": "Q-5302-04",
+      "formulator_id": "formulator_delta",
+      "raw_query": "对苯二酚 2% 美白精华",
+      "product_type": "leave_on"
+    }
+  ]
+}

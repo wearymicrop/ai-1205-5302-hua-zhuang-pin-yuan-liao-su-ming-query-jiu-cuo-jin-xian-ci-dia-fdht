@@ -1,0 +1,36 @@
+{
+  "algo_version": "2026.12.5302-r1",
+  "span_parser": {
+    "max_query_chars": 512,
+    "default_product_type": "leave_on",
+    "rinse_off_keywords": ["洁面", "洗面奶", "洗发水", "沐浴露", "卸妆油", "rinse-off", "wash", "cleanser"],
+    "leave_on_keywords": ["精华", "面霜", "乳液", "防晒", "爽肤水", "leave-on", "serum", "cream", "lotion"],
+    "ppm_to_percent_scale": 0.0001
+  },
+  "alias_solver": {
+    "fuzzy_min_jaccard": 0.42,
+    "max_edit_distance": 2,
+    "canonical_tier_order": ["CAS", "INCI", "CN_STD", "COLLOQUIAL", "TRADE"]
+  },
+  "canary_ctrl": {
+    "default_canary_bps": 2500,
+    "salt": "cosmetic-inci-canary-v1",
+    "allow_force_header": true
+  },
+  "dose_guard": {
+    "near_limit_ratio": 0.85,
+    "synergy_groups": {
+      "SALICYLATES": 2.0,
+      "PARABENS": 0.8,
+      "AHA_ACIDS": 10.0
+    }
+  },
+  "query_ranker": {
+    "beam_width": 4,
+    "max_steps": 6,
+    "length_alpha": 0.65,
+    "repeat_ngram_size": 2,
+    "repeat_penalty": 4.5,
+    "logit_clamp": 500.0
+  }
+}

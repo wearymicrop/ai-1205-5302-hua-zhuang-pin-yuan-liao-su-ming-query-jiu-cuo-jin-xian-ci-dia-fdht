@@ -1,0 +1,175 @@
+{
+  "editions": [
+    {
+      "edition_id": "lex-2026.11-stable",
+      "version": 1,
+      "status": "ACTIVE",
+      "description": "2026-11 现行化妆品禁限用基础词典",
+      "rules": [
+        {
+          "rule_id": "REG-PROH-001",
+          "inci_name": "HYDROQUINONE",
+          "cas": "123-31-9",
+          "tier": "PROHIBITED",
+          "product_scope": "ALL",
+          "max_percent": 0.0,
+          "synergy_group": "",
+          "regulatory_priority": 10,
+          "reason": "驻留及淋洗类护肤品禁止添加氢醌"
+        },
+        {
+          "rule_id": "REG-PROH-002",
+          "inci_name": "CLOBETASOL PROPIONATE",
+          "cas": "25122-46-7",
+          "tier": "PROHIBITED",
+          "product_scope": "ALL",
+          "max_percent": 0.0,
+          "synergy_group": "",
+          "regulatory_priority": 10,
+          "reason": "禁止非法添加糖皮质激素"
+        },
+        {
+          "rule_id": "REG-REST-SAL-ALL",
+          "inci_name": "SALICYLIC ACID",
+          "cas": "69-72-7",
+          "tier": "RESTRICTED",
+          "product_scope": "ALL",
+          "max_percent": 3.0,
+          "synergy_group": "SALICYLATES",
+          "regulatory_priority": 50,
+          "reason": "水杨酸通用限量 3.0%"
+        },
+        {
+          "rule_id": "REG-REST-SAL-LEAVEON",
+          "inci_name": "SALICYLIC ACID",
+          "cas": "69-72-7",
+          "tier": "RESTRICTED",
+          "product_scope": "leave_on",
+          "max_percent": 2.0,
+          "synergy_group": "SALICYLATES",
+          "regulatory_priority": 20,
+          "reason": "水杨酸驻留类产品限量 2.0%"
+        },
+        {
+          "rule_id": "REG-REST-RET-LEAVEON",
+          "inci_name": "RETINOL",
+          "cas": "68-26-8",
+          "tier": "RESTRICTED",
+          "product_scope": "leave_on",
+          "max_percent": 0.5,
+          "synergy_group": "",
+          "regulatory_priority": 30,
+          "reason": "视黄醇驻留面霜限量 0.5%"
+        },
+        {
+          "rule_id": "REG-REST-PARABEN",
+          "inci_name": "METHYLPARABEN",
+          "cas": "99-76-3",
+          "tier": "RESTRICTED",
+          "product_scope": "ALL",
+          "max_percent": 0.4,
+          "synergy_group": "PARABENS",
+          "regulatory_priority": 40,
+          "reason": "单一对羟基苯甲酸酯类防腐剂限量 0.4%"
+        },
+        {
+          "rule_id": "REG-ALLOW-NIA",
+          "inci_name": "NIACINAMIDE",
+          "cas": "98-92-0",
+          "tier": "CONDITIONAL_ALLOWED",
+          "product_scope": "ALL",
+          "max_percent": 10.0,
+          "synergy_group": "",
+          "regulatory_priority": 80,
+          "reason": "烟酰胺常规配方允许浓度上限 10.0%"
+        }
+      ]
+    },
+    {
+      "edition_id": "lex-2026.12-canary",
+      "version": 2,
+      "status": "CANARY",
+      "canary_bps": 3000,
+      "description": "2026-12 灰度收紧词典：视黄醇驻留限量收紧至 0.3%，烟酰胺建议上限 5.0%",
+      "rules": [
+        {
+          "rule_id": "REG-PROH-001",
+          "inci_name": "HYDROQUINONE",
+          "cas": "123-31-9",
+          "tier": "PROHIBITED",
+          "product_scope": "ALL",
+          "max_percent": 0.0,
+          "synergy_group": "",
+          "regulatory_priority": 10,
+          "reason": "驻留及淋洗类护肤品禁止添加氢醌"
+        },
+        {
+          "rule_id": "REG-PROH-002",
+          "inci_name": "CLOBETASOL PROPIONATE",
+          "cas": "25122-46-7",
+          "tier": "PROHIBITED",
+          "product_scope": "ALL",
+          "max_percent": 0.0,
+          "synergy_group": "",
+          "regulatory_priority": 10,
+          "reason": "禁止非法添加糖皮质激素"
+        },
+        {
+          "rule_id": "REG-REST-SAL-ALL",
+          "inci_name": "SALICYLIC ACID",
+          "cas": "69-72-7",
+          "tier": "RESTRICTED",
+          "product_scope": "ALL",
+          "max_percent": 3.0,
+          "synergy_group": "SALICYLATES",
+          "regulatory_priority": 50,
+          "reason": "水杨酸通用限量 3.0%"
+        },
+        {
+          "rule_id": "REG-REST-SAL-LEAVEON",
+          "inci_name": "SALICYLIC ACID",
+          "cas": "69-72-7",
+          "tier": "RESTRICTED",
+          "product_scope": "leave_on",
+          "max_percent": 2.0,
+          "synergy_group": "SALICYLATES",
+          "regulatory_priority": 20,
+          "reason": "水杨酸驻留类产品限量 2.0%"
+        },
+        {
+          "rule_id": "REG-REST-RET-CANARY",
+          "inci_name": "RETINOL",
+          "cas": "68-26-8",
+          "tier": "RESTRICTED",
+          "product_scope": "leave_on",
+          "max_percent": 0.3,
+          "synergy_group": "",
+          "regulatory_priority": 15,
+          "reason": "灰度新规：视黄醇驻留类面部精华/霜收紧至 0.3%"
+        },
+        {
+          "rule_id": "REG-REST-PARABEN",
+          "inci_name": "METHYLPARABEN",
+          "cas": "99-76-3",
+          "tier": "RESTRICTED",
+          "product_scope": "ALL",
+          "max_percent": 0.4,
+          "synergy_group": "PARABENS",
+          "regulatory_priority": 40,
+          "reason": "单一对羟基苯甲酸酯类防腐剂限量 0.4%"
+        },
+        {
+          "rule_id": "REG-ALLOW-NIA-CANARY",
+          "inci_name": "NIACINAMIDE",
+          "cas": "98-92-0",
+          "tier": "RESTRICTED",
+          "product_scope": "leave_on",
+          "max_percent": 5.0,
+          "synergy_group": "",
+          "regulatory_priority": 25,
+          "reason": "灰度新规：驻留类烟酰胺限量 5.0%"
+        }
+      ]
+    }
+  ]
+}
